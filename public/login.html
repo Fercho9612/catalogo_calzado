@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Calzado Exprés</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial;
+        }
+
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            /*  Fondo con imagen real */
+            background: url('https://images.unsplash.com/photo-1542291026-7eec264c27ff') no-repeat center center/cover;
+        }
+
+        /*  Capa oscura encima de la imagen */
+        body::before {
+            content: "";
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 0;
+        }
+
+        .login-box {
+            position: relative;
+            z-index: 1;
+            background: rgba(0, 0, 0, 0.85);
+            padding: 40px;
+            border-radius: 15px;
+            width: 320px;
+            text-align: center;
+            color: white;
+            backdrop-filter: blur(10px);
+
+            /*  Animación */
+            animation: aparecer 1s ease;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            letter-spacing: 1px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: none;
+            border-radius: 8px;
+            outline: none;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #ff3c00;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #ff1e00;
+            transform: scale(1.05);
+        }
+
+        img {
+            width: 80px;
+            margin-bottom: 10px;
+        }
+
+        #mensaje {
+            margin-top: 10px;
+            color: #ff8080;
+        }
+
+        p {
+            font-size: 12px;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+    </style>
+
+</head>
+<meta charset="UTF-8"> <title>Calzado Exprés</title>
+<body>
+
+    <div class="login-box">
+
+        <!-- 👟 LOGO -->
+        <img src="https://cdn-icons-png.flaticon.com/512/2589/2589203.png">
+
+        <h2>Calzado Exprés</h2>
+
+        <input type="text" id="username" placeholder="Usuario">
+        <input type="password" id="password" placeholder="Contraseña">
+
+        <button onclick="login()">Ingresar</button>
+
+        <p id="mensaje"></p>
+
+        <p>Panel administrativo</p>
+
+    </div>
+
+    <script>
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            fetch('http://localhost:3000/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.text())
+            .then(data => {
+                document.getElementById('mensaje').innerText = data;
+
+                if (data === 'Login correcto') {
+                    window.location.href = 'admin.html';
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Reporte de Inventario - Calzado Exprés</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 40px;
+    }
+
+    .header-reporte {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #38bdf8;
+      padding-bottom: 20px;
+      margin-bottom: 30px;
+    }
+
+    .header-reporte h1 { margin: 0; color: #38bdf8; }
+
+    /* Tarjetas de Resumen */
+    .resumen-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+
+    .card-stat {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 10px;
+      text-align: center;
+      border-left: 5px solid #38bdf8;
+    }
+
+    .card-stat h3 { margin: 0; font-size: 14px; color: #94a3b8; }
+    .card-stat p { margin: 10px 0 0; font-size: 24px; font-weight: bold; }
+
+    /* Tabla de Reporte */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      text-align: left;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    th { background: #38bdf8; color: #020617; text-transform: uppercase; font-size: 12px; }
+    tr:hover { background: #1e293b; }
+
+    .btn-print {
+      background: #38bdf8;
+      color: #020617;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    @media print {
+      .btn-print { display: none; }
+      body { background: white; color: black; padding: 0; }
+      table { border: 1px solid #ccc; }
+      th { background: #eee !important; color: black; }
+      .card-stat { border: 1px solid #ccc; background: white; color: black; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header-reporte">
+  <div>
+    <h1>📊 Reporte General de Inventario</h1>
+    <p id="fechaActual"></p>
+  </div>
+  <button class="btn-print" onclick="window.print()">Imprimir PDF</button>
+</div>
+
+<div class="resumen-cards">
+  <div class="card-stat">
+    <h3>Total Productos</h3>
+    <p id="totalCant">0</p>
+  </div>
+  <div class="card-stat">
+    <h3>Valor del Inventario</h3>
+    <p id="totalValor">$0.00</p>
+  </div>
+  <div class="card-stat">
+    <h3>Categoría Principal</h3>
+    <p id="catTop">-</p>
+  </div>
+</div>
+
+<table>
+  <thead>
+  <tr>
+    <th>REF</th>
+    <th>Producto</th>
+    <th>Categoría</th>
+    <th>Talla</th>
+    <th>Color</th>
+    <th>Precio Unitario</th>
+  </tr>
+  </thead>
+  <tbody id="cuerpoReporte">
+  </tbody>
+</table>
+
+<script>
+  function generarReporte() {
+    fetch('http://localhost:3000/productos')
+            .then(res => res.json())
+            .then(data => {
+              const tbody = document.getElementById('cuerpoReporte');
+              let totalPrecio = 0;
+              let categorias = {};
+
+              tbody.innerHTML = "";
+
+              data.forEach(p => {
+                totalPrecio += parseFloat(p.precio);
+
+                // Conteo de categorías para la estadística
+                const cat = p.categoria || 'Sin categoría';
+                categorias[cat] = (categorias[cat] || 0) + 1;
+
+                tbody.innerHTML += `
+                            <tr>
+                                <td>${p.referencia || 'N/A'}</td>
+                                <td><strong>${p.nombre}</strong></td>
+                                <td>${cat}</td>
+                                <td>${p.talla}</td>
+                                <td>${p.color}</td>
+                                <td>$${Number(p.precio).toLocaleString('es-CO')}</td>
+                            </tr>
+                        `;
+              });
+
+              // Llenar tarjetas de resumen
+              document.getElementById('totalCant').innerText = data.length;
+              document.getElementById('totalValor').innerText =
+                      `$${totalPrecio.toLocaleString('es-CO', { minimumFractionDigits: 2 })}`;
+
+              // Calcular categoría más frecuente
+              const topCat = Object.keys(categorias).reduce((a, b) => categorias[a] > categorias[b] ? a : b, '-');
+              document.getElementById('catTop').innerText = topCat;
+            });
+  }
+
+  // Mostrar fecha de hoy
+  document.getElementById('fechaActual').innerText = `Generado el: ${new Date().toLocaleDateString()}`;
+
+  // Cargar al iniciar
+  generarReporte();
+</script>
+</body>
+</html>
